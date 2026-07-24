@@ -1,0 +1,9 @@
+[package]
+name = "cog-security"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cog-protocol = { path = "../cog-protocol" }
+serde.workspace = true

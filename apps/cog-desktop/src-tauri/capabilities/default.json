@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/capability-schema.json",
+  "identifier": "main-window",
+  "description": "Permits typed application events only for the main cog window.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "cog-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+cog-core = { path = "../../../crates/cog-core" }
+cog-protocol = { path = "../../../crates/cog-protocol" }
+tauri.workspace = true

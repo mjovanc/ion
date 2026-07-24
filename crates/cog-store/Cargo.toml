@@ -1,0 +1,11 @@
+[package]
+name = "cog-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+cog-protocol = { path = "../cog-protocol" }
+serde.workspace = true
+thiserror.workspace = true

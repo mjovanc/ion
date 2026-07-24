@@ -1,2 +1,2 @@
 # cog
-A privacy-respecting TUI to run AI models on your machine.
+A fast, privacy-respecting coding assistant to run AI models on your machine.
