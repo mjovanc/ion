@@ -9,7 +9,7 @@ name = "cog-ui"
 path = "src/main.rs"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-cog-protocol = { path = "../../crates/cog-protocol" }
+cog-protocol.workspace = true
 js-sys.workspace = true
 leptos.workspace = true
 serde.workspace = true

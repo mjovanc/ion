@@ -14,9 +14,10 @@ impl Default for ProtocolVersion {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum PrivacyBoundary {
+    #[default]
     DeviceOnly,
     WebAllowed,
     HybridModels,
@@ -34,16 +35,11 @@ impl PrivacyBoundary {
     }
 }
 
-impl Default for PrivacyBoundary {
-    fn default() -> Self {
-        Self::DeviceOnly
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum QualityEffort {
     Fast,
+    #[default]
     Balanced,
     Thorough,
     Custom,
@@ -57,12 +53,6 @@ impl QualityEffort {
             Self::Thorough => "thorough",
             Self::Custom => "custom",
         }
-    }
-}
-
-impl Default for QualityEffort {
-    fn default() -> Self {
-        Self::Balanced
     }
 }
 
@@ -141,6 +131,12 @@ pub struct RunId(Uuid);
 impl RunId {
     pub fn new() -> Self {
         Self(Uuid::new_v4())
+    }
+}
+
+impl Default for RunId {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

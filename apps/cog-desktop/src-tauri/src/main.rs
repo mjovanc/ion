@@ -79,13 +79,12 @@ async fn begin_scaffold_run(
             );
         }
 
-        if let Ok(mut active) = active_run.lock() {
-            if active
+        if let Ok(mut active) = active_run.lock()
+            && active
                 .as_ref()
                 .is_some_and(|running| running.run_id == run_id_for_task)
-            {
-                *active = None;
-            }
+        {
+            *active = None;
         }
     });
 

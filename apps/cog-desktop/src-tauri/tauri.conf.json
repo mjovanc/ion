@@ -9,8 +9,13 @@
       "cwd": "../../cog-ui",
       "wait": false
     },
+    "beforeBuildCommand": {
+      "script": "trunk build --release --locked",
+      "cwd": "../../cog-ui"
+    },
     "devUrl": "http://localhost:1420",
-    "frontendDist": "../../cog-ui/dist"
+    "frontendDist": "../../cog-ui/dist",
+    "removeUnusedCommands": true
   },
   "app": {
     "withGlobalTauri": true,

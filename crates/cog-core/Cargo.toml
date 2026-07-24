@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-cog-protocol = { path = "../cog-protocol" }
-cog-security = { path = "../cog-security" }
+cog-protocol.workspace = true
+cog-security.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true

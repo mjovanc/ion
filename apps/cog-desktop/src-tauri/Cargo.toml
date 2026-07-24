@@ -9,6 +9,6 @@ build = "build.rs"
 tauri-build.workspace = true
 
 [dependencies]
-cog-core = { path = "../../../crates/cog-core" }
-cog-protocol = { path = "../../../crates/cog-protocol" }
+cog-core.workspace = true
+cog-protocol.workspace = true
 tauri.workspace = true

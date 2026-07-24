@@ -6,6 +6,6 @@ rust-version.workspace = true
 
 [dependencies]
 async-trait.workspace = true
-cog-protocol = { path = "../cog-protocol" }
+cog-protocol.workspace = true
 serde.workspace = true
 thiserror.workspace = true

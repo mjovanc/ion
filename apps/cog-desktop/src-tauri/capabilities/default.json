@@ -1,7 +1,11 @@
 {
   "$schema": "../gen/schemas/capability-schema.json",
   "identifier": "main-window",
-  "description": "Permits typed application events only for the main cog window.",
+  "description": "Permits only the typed scaffold commands and event listener required by the main cog window.",
   "windows": ["main"],
-  "permissions": ["core:event:default"]
+  "permissions": [
+    "allow-begin-scaffold-run",
+    "allow-cancel-active-scaffold-run",
+    "core:event:allow-listen"
+  ]
 }
