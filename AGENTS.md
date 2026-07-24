@@ -2,10 +2,7 @@
 
 ## Non-negotiables
 
-- Keep changes within the requested milestone and preserve unrelated work.
-- Do not add a CLI, a `tests/` directory, or test suites until the project explicitly asks for them.
-- Do not add code comments unless explicitly requested.
-- Never claim a provider, model, search, security control, or storage capability works unless it is implemented and verified.
+- TBD
 
 ## Architecture and data boundaries
 
