@@ -16,9 +16,8 @@ mod browser {
     use web_sys::{KeyboardEvent, PointerEvent};
 
     const RUN_EVENT_NAME: &str = "cog://run-event";
-    const WORKSPACE_PANE_DEFAULT_WIDTH: i32 = 236;
+    const DEFAULT_SIDEBAR_WIDTH: i32 = 280;
     const WORKSPACE_PANE_MIN_WIDTH: i32 = 180;
-    const INSPECTOR_PANE_DEFAULT_WIDTH: i32 = 304;
     const INSPECTOR_PANE_MIN_WIDTH: i32 = 240;
     const CENTER_PANE_MIN_WIDTH: i32 = 360;
     const COMPACT_CENTER_PANE_MIN_WIDTH: i32 = 280;
@@ -53,8 +52,10 @@ mod browser {
         let response = RwSignal::new(None::<cog_protocol::ScaffoldResponse>);
         let status = RwSignal::new("Ready for a deterministic scaffold run.".to_owned());
         let ui_error = RwSignal::new(None::<String>);
-        let workspace_pane_width = RwSignal::new(WORKSPACE_PANE_DEFAULT_WIDTH);
-        let inspector_pane_width = RwSignal::new(INSPECTOR_PANE_DEFAULT_WIDTH);
+        let workspace_pane_width = RwSignal::new(DEFAULT_SIDEBAR_WIDTH);
+        let inspector_pane_width = RwSignal::new(DEFAULT_SIDEBAR_WIDTH);
+        let workspace_visible = RwSignal::new(true);
+        let inspector_visible = RwSignal::new(true);
         let workspace_resizing = RwSignal::new(false);
         let inspector_resizing = RwSignal::new(false);
 
@@ -113,6 +114,22 @@ mod browser {
                     ));
                 }
             });
+        };
+
+        let toggle_inspector = move |_| {
+            let next_visibility = !inspector_visible.get_untracked();
+            inspector_visible.set(next_visibility);
+            if !next_visibility {
+                inspector_resizing.set(false);
+            }
+        };
+
+        let toggle_workspace = move |_| {
+            let next_visibility = !workspace_visible.get_untracked();
+            workspace_visible.set(next_visibility);
+            if !next_visibility {
+                workspace_resizing.set(false);
+            }
         };
 
         let begin_workspace_resize = move |event: PointerEvent| {
@@ -183,7 +200,19 @@ mod browser {
 
         view! {
             <main
-                class=move || if workspace_resizing.get() || inspector_resizing.get() { "workbench is-resizing" } else { "workbench" }
+                class=move || {
+                    let mut classes = String::from("workbench");
+                    if workspace_resizing.get() || inspector_resizing.get() {
+                        classes.push_str(" is-resizing");
+                    }
+                    if !workspace_visible.get() {
+                        classes.push_str(" workspace-hidden");
+                    }
+                    if !inspector_visible.get() {
+                        classes.push_str(" inspector-hidden");
+                    }
+                    classes
+                }
                 style=move || format!(
                     "--workspace-pane-width: {}px; --inspector-pane-width: {}px;",
                     workspace_pane_width.get(),
@@ -272,32 +301,6 @@ mod browser {
                                 <span class="content-separator" aria-hidden="true">"/"</span>
                                 <span>"untitled"</span>
                             </div>
-                            <div class="toolbar-controls">
-                                <label class="toolbar-field" for="privacy-boundary">
-                                    <span>"Boundary"</span>
-                                    <select
-                                        id="privacy-boundary"
-                                        on:change=move |event| privacy_boundary.set(parse_privacy_boundary(&event_target_value(&event)))
-                                    >
-                                        <option value="device_only" selected=true>"Device only"</option>
-                                        <option value="web_allowed">"Web allowed"</option>
-                                        <option value="hybrid_models">"Hybrid models"</option>
-                                        <option value="remote_preferred">"Remote preferred"</option>
-                                    </select>
-                                </label>
-                                <label class="toolbar-field" for="quality-effort">
-                                    <span>"Effort"</span>
-                                    <select
-                                        id="quality-effort"
-                                        on:change=move |event| quality_effort.set(parse_quality_effort(&event_target_value(&event)))
-                                    >
-                                        <option value="fast">"Fast"</option>
-                                        <option value="balanced" selected=true>"Balanced"</option>
-                                        <option value="thorough">"Thorough"</option>
-                                        <option value="custom">"Custom"</option>
-                                    </select>
-                                </label>
-                            </div>
                         </header>
 
                         <article class="conversation-document">
@@ -351,6 +354,32 @@ mod browser {
                                     "No provider, search, storage, filesystem, shell, browser, telemetry, or network operation will run."
                                 </p>
                                 <div class="composer-actions">
+                                    <div class="composer-policy-controls">
+                                        <label class="policy-field" for="privacy-boundary">
+                                            <span>"Boundary"</span>
+                                            <select
+                                                id="privacy-boundary"
+                                                on:change=move |event| privacy_boundary.set(parse_privacy_boundary(&event_target_value(&event)))
+                                            >
+                                                <option value="device_only" selected=true>"Device only"</option>
+                                                <option value="web_allowed">"Web allowed"</option>
+                                                <option value="hybrid_models">"Hybrid models"</option>
+                                                <option value="remote_preferred">"Remote preferred"</option>
+                                            </select>
+                                        </label>
+                                        <label class="policy-field" for="quality-effort">
+                                            <span>"Effort"</span>
+                                            <select
+                                                id="quality-effort"
+                                                on:change=move |event| quality_effort.set(parse_quality_effort(&event_target_value(&event)))
+                                            >
+                                                <option value="fast">"Fast"</option>
+                                                <option value="balanced" selected=true>"Balanced"</option>
+                                                <option value="thorough">"Thorough"</option>
+                                                <option value="custom">"Custom"</option>
+                                            </select>
+                                        </label>
+                                    </div>
                                     <button type="button" class="quiet-button" on:click=cancel_run disabled=move || !active.get()>"Cancel"</button>
                                     <button type="submit" class="run-button" disabled=move || active.get()>"Run scaffold"</button>
                                 </div>
@@ -438,29 +467,35 @@ mod browser {
                 </div>
 
                 <nav class="bottom-nav" aria-label="Pane shortcuts">
-                    <a
-                        class="bottom-nav-button is-current"
-                        href="#workspace-navigation"
-                        aria-label="Workspace and conversations"
-                        title="Workspace and conversations"
+                    <button
+                        type="button"
+                        class=move || if workspace_visible.get() { "bottom-nav-button is-current" } else { "bottom-nav-button" }
+                        aria-controls="workspace-navigation"
+                        aria-expanded=move || workspace_visible.get()
+                        aria-label=move || if workspace_visible.get() { "Hide workspace and conversations" } else { "Show workspace and conversations" }
+                        title="Toggle workspace and conversations"
+                        on:click=toggle_workspace
                     >
                         <svg viewBox="0 0 16 16" aria-hidden="true">
                             <path d="M2.5 3.5h11v7h-6l-3 2v-2h-2z" fill="none" stroke="currentColor" stroke-width="1.25"></path>
                             <path d="M5 6h6M5 8h4" fill="none" stroke="currentColor" stroke-width="1.25"></path>
                         </svg>
-                    </a>
+                    </button>
                     <span class="bottom-nav-spacer" aria-hidden="true"></span>
-                    <a
-                        class="bottom-nav-button"
-                        href="#run-inspector"
-                        aria-label="Run inspector"
-                        title="Run inspector"
+                    <button
+                        type="button"
+                        class=move || if inspector_visible.get() { "bottom-nav-button is-current" } else { "bottom-nav-button" }
+                        aria-controls="run-inspector"
+                        aria-expanded=move || inspector_visible.get()
+                        aria-label=move || if inspector_visible.get() { "Hide run inspector" } else { "Show run inspector" }
+                        title="Toggle run inspector"
+                        on:click=toggle_inspector
                     >
                         <svg viewBox="0 0 16 16" aria-hidden="true">
                             <rect x="2.5" y="3" width="11" height="10" fill="none" stroke="currentColor" stroke-width="1.25"></rect>
                             <path d="M9.5 3v10M11 6h1M11 8h1M11 10h1" fill="none" stroke="currentColor" stroke-width="1.25"></path>
                         </svg>
-                    </a>
+                    </button>
                 </nav>
             </main>
         }
