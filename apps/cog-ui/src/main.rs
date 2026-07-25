@@ -409,59 +409,19 @@ mod browser {
                         </header>
 
                         <section class="inspector-section" aria-labelledby="run-heading">
-                            <h2 id="run-heading">"Run"</h2>
-                            <dl class="metadata-list">
-                                <div>
-                                    <dt>"status"</dt>
-                                    <dd>{move || if active.get() { "active" } else { "idle" }}</dd>
-                                </div>
-                                <div>
-                                    <dt>"boundary"</dt>
-                                    <dd>{move || privacy_boundary.get().label()}</dd>
-                                </div>
-                                <div>
-                                    <dt>"effort"</dt>
-                                    <dd>{move || quality_effort.get().label()}</dd>
-                                </div>
-                                <div>
-                                    <dt>"model"</dt>
-                                    <dd>"unconfigured"</dd>
-                                </div>
-                            </dl>
+
                         </section>
 
                         <section class="inspector-section" aria-labelledby="execution-heading">
-                            <div class="inspector-heading-row">
-                                <h2 id="execution-heading">"Execution"</h2>
-                                <span class="status-line" role="status" aria-live="polite">{move || status.get()}</span>
-                            </div>
-                            <p class="event-empty">{move || if events.get().is_empty() { "No execution events yet." } else { "" }}</p>
-                            <ol class="event-list">
-                                {move || events.get().into_iter().map(render_event).collect_view()}
-                            </ol>
+
                         </section>
 
                         <section class="inspector-section" aria-labelledby="sources-heading">
-                            <h2 id="sources-heading">"Sources"</h2>
-                            <p class="inspector-empty">"No sources were retrieved. Research is deferred from this scaffold."</p>
+
                         </section>
 
                         <section class="inspector-section" id="policy" aria-labelledby="policy-heading">
-                            <h2 id="policy-heading">"Policy"</h2>
-                            <dl class="metadata-list">
-                                <div>
-                                    <dt>"outbound"</dt>
-                                    <dd class="verified-state">"blocked"</dd>
-                                </div>
-                                <div>
-                                    <dt>"telemetry"</dt>
-                                    <dd>"disabled"</dd>
-                                </div>
-                                <div>
-                                    <dt>"providers"</dt>
-                                    <dd>"not implemented"</dd>
-                                </div>
-                            </dl>
+
                         </section>
                     </aside>
                 </div>

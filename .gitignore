@@ -25,3 +25,4 @@ target
 
 /target
 /apps/cog-desktop/src-tauri/gen/
+apps/cog-ui/dist
