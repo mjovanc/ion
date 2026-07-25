@@ -1,15 +1,15 @@
 [workspace]
 members = [
-  "apps/cog-desktop/src-tauri",
-  "apps/cog-ui",
-  "crates/cog-core",
-  "crates/cog-models",
-  "crates/cog-protocol",
-  "crates/cog-quality",
-  "crates/cog-research",
-  "crates/cog-security",
-  "crates/cog-store",
-  "crates/cog-tools",
+  "apps/ion-desktop/src-tauri",
+  "apps/ion-ui",
+  "crates/ion-core",
+  "crates/ion-models",
+  "crates/ion-protocol",
+  "crates/ion-quality",
+  "crates/ion-research",
+  "crates/ion-security",
+  "crates/ion-store",
+  "crates/ion-tools",
 ]
 resolver = "3"
 
@@ -28,9 +28,9 @@ strip = "symbols"
 
 [workspace.dependencies]
 async-trait = "=0.1.91"
-cog-core = { path = "crates/cog-core", version = "=0.1.0" }
-cog-protocol = { path = "crates/cog-protocol", version = "=0.1.0" }
-cog-security = { path = "crates/cog-security", version = "=0.1.0" }
+ion-core = { path = "crates/ion-core", version = "=0.1.0" }
+ion-protocol = { path = "crates/ion-protocol", version = "=0.1.0" }
+ion-security = { path = "crates/ion-security", version = "=0.1.0" }
 js-sys = "=0.3.103"
 leptos = { version = "=0.9.0-beta", features = ["csr"] }
 serde = { version = "=1.0.229", features = ["derive"] }

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/capability-schema.json",
+  "identifier": "main-window",
+  "description": "Permits only the typed scaffold commands and event listener required by the main ion window.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-begin-scaffold-run",
+    "allow-cancel-active-scaffold-run",
+    "core:event:allow-listen"
+  ]
+}

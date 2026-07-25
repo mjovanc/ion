@@ -65,7 +65,7 @@ jobs:
         with:
           toolchain: 1.97.1
           targets: wasm32-unknown-unknown
-      - run: cargo check --locked -p cog-ui --target wasm32-unknown-unknown
+      - run: cargo check --locked -p ion-ui --target wasm32-unknown-unknown
 
   build:
     runs-on: macos-latest
@@ -110,7 +110,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - run: cargo install --locked trunk --version 0.21.14
       - run: trunk build --release --locked
-        working-directory: apps/cog-ui
+        working-directory: apps/ion-ui
 
   security:
     runs-on: ubuntu-latest

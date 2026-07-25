@@ -1,0 +1,9 @@
+[package]
+name = "ion-security"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ion-protocol.workspace = true
+serde.workspace = true

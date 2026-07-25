@@ -363,105 +363,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cog-core"
-version = "0.1.0"
-dependencies = [
- "cog-protocol",
- "cog-security",
- "tokio",
- "tokio-util",
-]
-
-[[package]]
-name = "cog-desktop"
-version = "0.1.0"
-dependencies = [
- "cog-core",
- "cog-protocol",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
-name = "cog-models"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "cog-protocol",
- "serde",
- "thiserror 2.0.19",
- "tokio-util",
-]
-
-[[package]]
-name = "cog-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.19",
- "uuid",
-]
-
-[[package]]
-name = "cog-quality"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.19",
-]
-
-[[package]]
-name = "cog-research"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "serde",
- "thiserror 2.0.19",
-]
-
-[[package]]
-name = "cog-security"
-version = "0.1.0"
-dependencies = [
- "cog-protocol",
- "serde",
-]
-
-[[package]]
-name = "cog-store"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "cog-protocol",
- "serde",
- "thiserror 2.0.19",
-]
-
-[[package]]
-name = "cog-tools"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "serde",
- "thiserror 2.0.19",
- "tokio-util",
-]
-
-[[package]]
-name = "cog-ui"
-version = "0.1.0"
-dependencies = [
- "cog-protocol",
- "js-sys",
- "leptos",
- "serde",
- "serde-wasm-bindgen",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
 name = "collection_literals"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1799,6 +1700,105 @@ name = "interpolator"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "71dd52191aae121e8611f1e8dc3e324dd0dd1dee1e6dd91d10ee07a3cfb4d9d8"
+
+[[package]]
+name = "ion-core"
+version = "0.1.0"
+dependencies = [
+ "ion-protocol",
+ "ion-security",
+ "tokio",
+ "tokio-util",
+]
+
+[[package]]
+name = "ion-desktop"
+version = "0.1.0"
+dependencies = [
+ "ion-core",
+ "ion-protocol",
+ "tauri",
+ "tauri-build",
+]
+
+[[package]]
+name = "ion-models"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ion-protocol",
+ "serde",
+ "thiserror 2.0.19",
+ "tokio-util",
+]
+
+[[package]]
+name = "ion-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.19",
+ "uuid",
+]
+
+[[package]]
+name = "ion-quality"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.19",
+]
+
+[[package]]
+name = "ion-research"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde",
+ "thiserror 2.0.19",
+]
+
+[[package]]
+name = "ion-security"
+version = "0.1.0"
+dependencies = [
+ "ion-protocol",
+ "serde",
+]
+
+[[package]]
+name = "ion-store"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ion-protocol",
+ "serde",
+ "thiserror 2.0.19",
+]
+
+[[package]]
+name = "ion-tools"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde",
+ "thiserror 2.0.19",
+ "tokio-util",
+]
+
+[[package]]
+name = "ion-ui"
+version = "0.1.0"
+dependencies = [
+ "ion-protocol",
+ "js-sys",
+ "leptos",
+ "serde",
+ "serde-wasm-bindgen",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
 
 [[package]]
 name = "ipnet"

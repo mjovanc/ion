@@ -1,0 +1,11 @@
+[package]
+name = "ion-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ion-protocol.workspace = true
+ion-security.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

@@ -3,7 +3,7 @@
 - Read `AGENTS.md` before changing the project and follow its verification requirements.
 - Keep each change focused. Do not reformat, delete, or rewrite unrelated files.
 - Preserve the root `src/main.rs`, all README files, and the current no-CLI, no-test-suite scope.
-- Protect the architecture: protocol types are shared, `cog-core` is framework-independent, and the desktop shell stays thin.
+- Protect the architecture: protocol types are shared, `ion-core` is framework-independent, and the desktop shell stays thin.
 - Treat every WebView input, IPC command, permission, capability, CSP source, plugin, and event payload as security-sensitive.
 - Preserve device-only by default. Do not add outbound behavior or claim unimplemented capability.
 - Keep all data paths bounded and cancellable. Avoid polling, background loops, unbounded collections, and high-rate Tauri events.

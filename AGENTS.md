@@ -1,4 +1,4 @@
-# cog contributor guide
+# ion contributor guide
 
 ## Non-negotiables
 
@@ -6,8 +6,8 @@
 
 ## Architecture and data boundaries
 
-- Keep public cross-layer types in `cog-protocol` and version their changes deliberately.
-- Keep orchestration in `cog-core`; it must remain independent of Tauri, Leptos, DOM, and WebView APIs.
+- Keep public cross-layer types in `ion-protocol` and version their changes deliberately.
+- Keep orchestration in `ion-core`; it must remain independent of Tauri, Leptos, DOM, and WebView APIs.
 - Keep model, research, tool, storage, quality, and security crates behind small typed trait boundaries.
 - Prefer explicit errors, immutable value types, and small modules over framework-specific abstractions.
 - Never expose chain-of-thought, secret values, raw provider payloads, or unredacted operational data through protocol types, events, logs, or errors.
@@ -15,10 +15,10 @@
 
 ## Privacy and security
 
-- `DeviceOnly` is the default privacy boundary. Every future outbound action must pass through `cog-security` before it can use a network-capable implementation.
+- `DeviceOnly` is the default privacy boundary. Every future outbound action must pass through `ion-security` before it can use a network-capable implementation.
 - Do not add networking, telemetry, analytics, filesystem, shell, browser automation, model inference, or provider behavior without explicit product scope, typed policy support, and a least-privilege design.
 - Treat the WebView as untrusted. Validate every IPC input at the command boundary and enforce length, count, format, and cancellation limits in the core.
-- Keep Tauri commands thin and typed. Commands translate IPC only; policy, validation, and orchestration belong in `cog-core`.
+- Keep Tauri commands thin and typed. Commands translate IPC only; policy, validation, and orchestration belong in `ion-core`.
 - Declare every app command as a named permission and grant it only to the intended window. Grant individual event permissions instead of default permission bundles.
 - Do not add a Tauri plugin, remote capability, new window, or permission bundle without documenting its required capability and threat boundary in the same change.
 - `withGlobalTauri` remains enabled only because the Trunk and wasm-bindgen integration needs it. Do not load remote, third-party, or user-controlled scripts, HTML, or frames into the WebView.
@@ -42,7 +42,7 @@
 - Emit typed, sanitized events at a bounded rate. Do not use events as a high-volume transport or ask the UI to parse log strings.
 - Keep the native shell small. Prefer core services over Tauri state that grows without a lifetime or ownership rule.
 - Keep development on `trunk serve` and production on a locked release Trunk build; never package a hot-reload development asset set.
-- Keep Trunk pinned in `apps/cog-ui/Trunk.toml`; do not add Trunk proxies or arbitrary hooks.
+- Keep Trunk pinned in `apps/ion-ui/Trunk.toml`; do not add Trunk proxies or arbitrary hooks.
 - Keep generated `target/` and frontend `dist/` output out of Tauri's native watcher; frontend hot reload owns frontend rebuilds.
 - Review CSP, capabilities, permissions, commands, plugins, window creation, and build configuration together whenever one changes.
 
@@ -72,7 +72,7 @@
 - Run `cargo clippy --locked --workspace --all-targets -- -D warnings`.
 - Run `cargo test --locked --workspace` when the affected packages support it.
 - Run `cargo deny check advisories bans sources`.
-- Run `cargo check --locked -p cog-ui --target wasm32-unknown-unknown`.
-- Run `trunk build --release --locked` from `apps/cog-ui` when frontend build settings or WebAssembly dependencies change.
+- Run `cargo check --locked -p ion-ui --target wasm32-unknown-unknown`.
+- Run `trunk build --release --locked` from `apps/ion-ui` when frontend build settings or WebAssembly dependencies change.
 - Run `cargo build --locked --workspace` and `cargo build --locked --release --workspace` for Rust changes that can affect the desktop artifact.
 - Run `cargo tauri dev` from the repository root when the Tauri CLI and Trunk are installed. Verify platform packaging separately before claiming a distributable bundle works.

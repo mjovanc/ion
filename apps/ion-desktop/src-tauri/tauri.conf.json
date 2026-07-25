@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ion",
+  "version": "0.1.0",
+  "identifier": "com.ion.desktop",
+  "build": {
+    "beforeDevCommand": {
+      "script": "trunk serve --port 1420",
+      "cwd": "../../ion-ui",
+      "wait": false
+    },
+    "beforeBuildCommand": {
+      "script": "trunk build --release --locked",
+      "cwd": "../../ion-ui"
+    },
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../../ion-ui/dist",
+    "removeUnusedCommands": true
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ion",
+        "width": 1080,
+        "height": 760,
+        "minWidth": 760,
+        "minHeight": 560,
+        "resizable": true,
+        "maximized": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self'; img-src 'self' asset: data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'",
+      "devCsp": "default-src 'self'; connect-src 'self' http://localhost:1420 ws://localhost:1420; img-src 'self' asset: data:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
