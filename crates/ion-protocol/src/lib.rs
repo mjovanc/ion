@@ -3,6 +3,11 @@ use std::fmt::{Display, Formatter};
 use uuid::Uuid;
 
 pub const CURRENT_PROTOCOL_VERSION: ProtocolVersion = ProtocolVersion(1);
+pub const MAX_PROMPT_CHARACTERS: usize = 16_000;
+pub const MAX_MESSAGE_CHARACTERS: usize = 100_000;
+pub const MAX_CONVERSATIONS: usize = 100;
+pub const MAX_MESSAGES_PER_CONVERSATION: usize = 500;
+pub const MAX_MODEL_IDENTIFIER_CHARACTERS: usize = 256;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -14,386 +19,214 @@ impl Default for ProtocolVersion {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
-#[serde(rename_all = "snake_case")]
-pub enum PrivacyBoundary {
-    #[default]
-    DeviceOnly,
-    WebAllowed,
-    HybridModels,
-    RemotePreferred,
-}
+macro_rules! identifier {
+    ($name:ident) => {
+        #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+        #[serde(transparent)]
+        pub struct $name(Uuid);
 
-impl PrivacyBoundary {
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::DeviceOnly => "device only",
-            Self::WebAllowed => "web allowed",
-            Self::HybridModels => "hybrid models",
-            Self::RemotePreferred => "remote preferred",
+        impl $name {
+            pub fn new() -> Self {
+                Self(Uuid::new_v4())
+            }
         }
-    }
-}
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
-#[serde(rename_all = "snake_case")]
-pub enum QualityEffort {
-    Fast,
-    #[default]
-    Balanced,
-    Thorough,
-    Custom,
-}
-
-impl QualityEffort {
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Fast => "fast",
-            Self::Balanced => "balanced",
-            Self::Thorough => "thorough",
-            Self::Custom => "custom",
+        impl Default for $name {
+            fn default() -> Self {
+                Self::new()
+            }
         }
-    }
-}
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct QualityLimits {
-    pub max_wall_clock_ms: u64,
-    pub max_local_inference_calls: u32,
-    pub max_remote_calls: u32,
-    pub max_searches: u32,
-    pub max_fetched_pages: u32,
-    pub max_context_tokens: u32,
-    pub verification_required: bool,
-}
-
-impl QualityLimits {
-    pub const fn for_effort(effort: QualityEffort) -> Self {
-        match effort {
-            QualityEffort::Fast => Self {
-                max_wall_clock_ms: 15_000,
-                max_local_inference_calls: 1,
-                max_remote_calls: 0,
-                max_searches: 0,
-                max_fetched_pages: 0,
-                max_context_tokens: 4_096,
-                verification_required: false,
-            },
-            QualityEffort::Balanced | QualityEffort::Custom => Self {
-                max_wall_clock_ms: 60_000,
-                max_local_inference_calls: 2,
-                max_remote_calls: 0,
-                max_searches: 2,
-                max_fetched_pages: 4,
-                max_context_tokens: 8_192,
-                verification_required: true,
-            },
-            QualityEffort::Thorough => Self {
-                max_wall_clock_ms: 180_000,
-                max_local_inference_calls: 4,
-                max_remote_calls: 0,
-                max_searches: 6,
-                max_fetched_pages: 12,
-                max_context_tokens: 16_384,
-                verification_required: true,
-            },
+        impl Display for $name {
+            fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+                Display::fmt(&self.0, formatter)
+            }
         }
-    }
+    };
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct QualityPolicy {
-    pub privacy_boundary: PrivacyBoundary,
-    pub effort: QualityEffort,
-    pub limits: QualityLimits,
-}
-
-impl QualityPolicy {
-    pub const fn for_effort(privacy_boundary: PrivacyBoundary, effort: QualityEffort) -> Self {
-        Self {
-            privacy_boundary,
-            effort,
-            limits: QualityLimits::for_effort(effort),
-        }
-    }
-}
-
-impl Default for QualityPolicy {
-    fn default() -> Self {
-        Self::for_effort(PrivacyBoundary::DeviceOnly, QualityEffort::Balanced)
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct RunId(Uuid);
-
-impl RunId {
-    pub fn new() -> Self {
-        Self(Uuid::new_v4())
-    }
-}
-
-impl Default for RunId {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Display for RunId {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
-        Display::fmt(&self.0, formatter)
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RunStatus {
-    Running,
-    Completed,
-    Cancelled,
-    Failed,
-}
+identifier!(ConversationId);
+identifier!(MessageId);
+identifier!(RunId);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProviderLocality {
-    Local,
+    LocalLoopback,
     Remote,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct ModelSelection {
+    pub provider_id: String,
+    pub model_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModelDescriptor {
+    pub selection: ModelSelection,
+    pub display_name: String,
+    pub locality: ProviderLocality,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct TokenUsage {
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+}
+
+impl TokenUsage {
+    pub const fn total_tokens(self) -> u64 {
+        self.input_tokens.saturating_add(self.output_tokens)
+    }
+
+    pub fn add(&mut self, other: Self) {
+        self.input_tokens = self.input_tokens.saturating_add(other.input_tokens);
+        self.output_tokens = self.output_tokens.saturating_add(other.output_tokens);
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum OutboundOperationKind {
-    Model,
-    Search,
-    Fetch,
-    Update,
-    Extension,
+pub enum MessageRole {
+    User,
+    Assistant,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MessageStatus {
+    Complete,
+    Streaming,
+    Cancelled,
+    Failed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct UserRequest {
+pub struct ChatMessage {
+    pub message_id: MessageId,
+    pub role: MessageRole,
+    pub content: String,
+    pub status: MessageStatus,
+    pub token_usage: Option<TokenUsage>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConversationSummary {
+    pub conversation_id: ConversationId,
+    pub title: String,
+    pub selected_model: Option<ModelSelection>,
+    pub token_usage: TokenUsage,
+    pub created_at_ms: u64,
+    pub updated_at_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Conversation {
+    pub summary: ConversationSummary,
+    pub messages: Vec<ChatMessage>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum LocalRuntimeStatus {
+    Ready,
+    Unavailable { safe_message: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppSnapshot {
     pub protocol_version: ProtocolVersion,
+    pub conversations: Vec<ConversationSummary>,
+    pub active_conversation: Option<Conversation>,
+    pub models: Vec<ModelDescriptor>,
+    pub runtime_status: LocalRuntimeStatus,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CreateConversationRequest {
+    pub protocol_version: ProtocolVersion,
+    pub selected_model: Option<ModelSelection>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConversationRequest {
+    pub protocol_version: ProtocolVersion,
+    pub conversation_id: ConversationId,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SetConversationModelRequest {
+    pub protocol_version: ProtocolVersion,
+    pub conversation_id: ConversationId,
+    pub selected_model: ModelSelection,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StartChatRunRequest {
+    pub protocol_version: ProtocolVersion,
+    pub conversation_id: ConversationId,
     pub prompt: String,
 }
 
-impl UserRequest {
-    pub fn new(prompt: impl Into<String>) -> Self {
-        Self {
-            protocol_version: CURRENT_PROTOCOL_VERSION,
-            prompt: prompt.into(),
-        }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct StartScaffoldRunRequest {
-    pub request: UserRequest,
-    pub policy: QualityPolicy,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct StartScaffoldRunResponse {
+pub struct StartChatRunResponse {
     pub run_id: RunId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CancelScaffoldRunResponse {
+pub struct CancelChatRunResponse {
     pub cancelled: bool,
     pub run_id: Option<RunId>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RunStep {
-    CheckPolicy,
-    ProduceScaffoldResponse,
-}
-
-impl RunStep {
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::CheckPolicy => "check outbound policy",
-            Self::ProduceScaffoldResponse => "produce deterministic scaffold response",
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RunPlan {
-    protocol_version: ProtocolVersion,
-    run_id: RunId,
-    privacy_boundary: PrivacyBoundary,
-    quality_effort: QualityEffort,
-    steps: Vec<RunStep>,
-}
-
-impl RunPlan {
-    pub fn scaffold(run_id: RunId, policy: &QualityPolicy) -> Self {
-        Self {
-            protocol_version: CURRENT_PROTOCOL_VERSION,
-            run_id,
-            privacy_boundary: policy.privacy_boundary,
-            quality_effort: policy.effort,
-            steps: vec![RunStep::CheckPolicy, RunStep::ProduceScaffoldResponse],
-        }
-    }
-
-    pub const fn protocol_version(&self) -> ProtocolVersion {
-        self.protocol_version
-    }
-
-    pub const fn run_id(&self) -> &RunId {
-        &self.run_id
-    }
-
-    pub const fn privacy_boundary(&self) -> PrivacyBoundary {
-        self.privacy_boundary
-    }
-
-    pub const fn quality_effort(&self) -> QualityEffort {
-        self.quality_effort
-    }
-
-    pub fn steps(&self) -> &[RunStep] {
-        &self.steps
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PolicyCheckOutcome {
-    NoOutboundOperationRequested,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PolicyCheckSummary {
-    pub privacy_boundary: PrivacyBoundary,
-    pub outbound_operations_allowed: bool,
-    pub outcome: PolicyCheckOutcome,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ResponseKind {
-    DeterministicScaffold,
-}
-
-impl ResponseKind {
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::DeterministicScaffold => "scaffold response · deterministic",
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ScaffoldResponse {
-    pub kind: ResponseKind,
-    pub content: String,
-}
-
-impl ScaffoldResponse {
-    pub fn deterministic() -> Self {
-        Self {
-            kind: ResponseKind::DeterministicScaffold,
-            content: "This is the Milestone 0 deterministic scaffold response. ion created a typed run plan and emitted its execution events. No model, provider, search, network, filesystem, shell, browser automation, storage, telemetry, or inference operation was used.".to_owned(),
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RunSummary {
-    pub protocol_version: ProtocolVersion,
-    pub run_id: RunId,
-    pub status: RunStatus,
-    pub completed_steps: u8,
-    pub response: Option<ScaffoldResponse>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RunEventKind {
-    RunStarted,
-    PlanCreated,
-    PolicyChecked,
-    ScaffoldResponseProduced,
-    RunCompleted,
-    RunCancelled,
-    RunFailed,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
-pub enum RunEvent {
-    RunStarted {
+pub enum ChatEvent {
+    GenerationStarted {
         protocol_version: ProtocolVersion,
         run_id: RunId,
-        privacy_boundary: PrivacyBoundary,
-        quality_effort: QualityEffort,
+        conversation: ConversationSummary,
+        user_message: ChatMessage,
+        assistant_message: ChatMessage,
     },
-    PlanCreated {
+    GenerationDelta {
         protocol_version: ProtocolVersion,
         run_id: RunId,
-        plan: RunPlan,
+        conversation_id: ConversationId,
+        message_id: MessageId,
+        delta: String,
     },
-    PolicyChecked {
+    GenerationCompleted {
         protocol_version: ProtocolVersion,
         run_id: RunId,
-        summary: PolicyCheckSummary,
+        conversation: ConversationSummary,
+        message: ChatMessage,
     },
-    ScaffoldResponseProduced {
+    GenerationCancelled {
         protocol_version: ProtocolVersion,
         run_id: RunId,
-        response: ScaffoldResponse,
+        conversation: ConversationSummary,
+        message: ChatMessage,
     },
-    RunCompleted {
-        protocol_version: ProtocolVersion,
-        summary: RunSummary,
-    },
-    RunCancelled {
-        protocol_version: ProtocolVersion,
-        summary: RunSummary,
-    },
-    RunFailed {
+    GenerationFailed {
         protocol_version: ProtocolVersion,
         run_id: RunId,
+        conversation_id: ConversationId,
+        message: Option<ChatMessage>,
         error: ApplicationError,
     },
 }
 
-impl RunEvent {
-    pub const fn kind(&self) -> RunEventKind {
-        match self {
-            Self::RunStarted { .. } => RunEventKind::RunStarted,
-            Self::PlanCreated { .. } => RunEventKind::PlanCreated,
-            Self::PolicyChecked { .. } => RunEventKind::PolicyChecked,
-            Self::ScaffoldResponseProduced { .. } => RunEventKind::ScaffoldResponseProduced,
-            Self::RunCompleted { .. } => RunEventKind::RunCompleted,
-            Self::RunCancelled { .. } => RunEventKind::RunCancelled,
-            Self::RunFailed { .. } => RunEventKind::RunFailed,
-        }
-    }
-
+impl ChatEvent {
     pub fn run_id(&self) -> &RunId {
         match self {
-            Self::RunStarted { run_id, .. }
-            | Self::PlanCreated { run_id, .. }
-            | Self::PolicyChecked { run_id, .. }
-            | Self::ScaffoldResponseProduced { run_id, .. }
-            | Self::RunFailed { run_id, .. } => run_id,
-            Self::RunCompleted { summary, .. } | Self::RunCancelled { summary, .. } => {
-                &summary.run_id
-            }
+            Self::GenerationStarted { run_id, .. }
+            | Self::GenerationDelta { run_id, .. }
+            | Self::GenerationCompleted { run_id, .. }
+            | Self::GenerationCancelled { run_id, .. }
+            | Self::GenerationFailed { run_id, .. } => run_id,
         }
-    }
-
-    pub const fn is_terminal(&self) -> bool {
-        matches!(
-            self,
-            Self::RunCompleted { .. } | Self::RunCancelled { .. } | Self::RunFailed { .. }
-        )
     }
 }
 
@@ -404,17 +237,18 @@ pub enum ApplicationError {
     InvalidRequest { message: String },
     #[error("protocol version {received:?} is unsupported")]
     UnsupportedProtocol { received: ProtocolVersion },
-    #[error("outbound {operation:?} is denied under {privacy_boundary:?}")]
-    OutboundDenied {
-        operation: OutboundOperationKind,
-        privacy_boundary: PrivacyBoundary,
-    },
-    #[error("a scaffold run is already active")]
+    #[error("the conversation was not found")]
+    ConversationNotFound,
+    #[error("select a model before sending a message")]
+    ModelNotSelected,
+    #[error("the selected local model is unavailable")]
+    ModelUnavailable { safe_message: String },
+    #[error("the selected model connection is not permitted")]
+    ModelConnectionDenied,
+    #[error("the local conversation store is unavailable")]
+    StoreUnavailable { safe_message: String },
+    #[error("a generation is already active")]
     RunAlreadyActive,
-    #[error("the run was cancelled")]
-    Cancelled { run_id: RunId },
-    #[error("{component} is unavailable")]
-    Unavailable { component: String },
     #[error("an internal application error occurred")]
     Internal { safe_message: String },
 }

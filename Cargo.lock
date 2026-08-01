@@ -1705,8 +1705,10 @@ checksum = "71dd52191aae121e8611f1e8dc3e324dd0dd1dee1e6dd91d10ee07a3cfb4d9d8"
 name = "ion-core"
 version = "0.1.0"
 dependencies = [
+ "ion-models",
  "ion-protocol",
  "ion-security",
+ "ion-store",
  "tokio",
  "tokio-util",
 ]
@@ -1716,7 +1718,9 @@ name = "ion-desktop"
 version = "0.1.0"
 dependencies = [
  "ion-core",
+ "ion-models",
  "ion-protocol",
+ "ion-store",
  "tauri",
  "tauri-build",
 ]
@@ -1726,9 +1730,13 @@ name = "ion-models"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "futures-util",
  "ion-protocol",
+ "reqwest",
  "serde",
+ "serde_json",
  "thiserror 2.0.19",
+ "tokio",
  "tokio-util",
 ]
 
@@ -1739,23 +1747,6 @@ dependencies = [
  "serde",
  "thiserror 2.0.19",
  "uuid",
-]
-
-[[package]]
-name = "ion-quality"
-version = "0.1.0"
-dependencies = [
- "serde",
- "thiserror 2.0.19",
-]
-
-[[package]]
-name = "ion-research"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "serde",
- "thiserror 2.0.19",
 ]
 
 [[package]]
@@ -1773,17 +1764,9 @@ dependencies = [
  "async-trait",
  "ion-protocol",
  "serde",
+ "serde_json",
  "thiserror 2.0.19",
-]
-
-[[package]]
-name = "ion-tools"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "serde",
- "thiserror 2.0.19",
- "tokio-util",
+ "tokio",
 ]
 
 [[package]]
@@ -4076,7 +4059,19 @@ dependencies = [
  "mio",
  "pin-project-lite",
  "socket2",
+ "tokio-macros",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6328af13490e73a9b4694030fafd93f8c8c6a9dede33e821c3fc63eddf8042ba"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

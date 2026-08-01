@@ -1,11 +1,16 @@
 {
   "$schema": "../gen/schemas/capability-schema.json",
   "identifier": "main-window",
-  "description": "Permits only the typed scaffold commands and event listener required by the main ion window.",
+  "description": "Permits only the typed local chat commands and event listener required by the main ion window.",
   "windows": ["main"],
   "permissions": [
-    "allow-begin-scaffold-run",
-    "allow-cancel-active-scaffold-run",
+    "allow-load-app",
+    "allow-create-conversation",
+    "allow-get-conversation",
+    "allow-delete-conversation",
+    "allow-set-conversation-model",
+    "allow-begin-chat-run",
+    "allow-cancel-active-chat-run",
     "core:event:allow-listen"
   ]
 }

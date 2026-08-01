@@ -5,11 +5,8 @@ members = [
   "crates/ion-core",
   "crates/ion-models",
   "crates/ion-protocol",
-  "crates/ion-quality",
-  "crates/ion-research",
   "crates/ion-security",
   "crates/ion-store",
-  "crates/ion-tools",
 ]
 resolver = "3"
 
@@ -28,17 +25,22 @@ strip = "symbols"
 
 [workspace.dependencies]
 async-trait = "=0.1.91"
+futures-util = "=0.3.33"
 ion-core = { path = "crates/ion-core", version = "=0.1.0" }
+ion-models = { path = "crates/ion-models", version = "=0.1.0" }
 ion-protocol = { path = "crates/ion-protocol", version = "=0.1.0" }
 ion-security = { path = "crates/ion-security", version = "=0.1.0" }
+ion-store = { path = "crates/ion-store", version = "=0.1.0" }
 js-sys = "=0.3.103"
 leptos = { version = "=0.9.0-beta", features = ["csr"] }
+reqwest = { version = "=0.13.4", default-features = false, features = ["json", "stream"] }
 serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
 serde-wasm-bindgen = "=0.6.5"
 tauri = { version = "=2.11.5", default-features = false, features = ["wry"] }
 tauri-build = "=2.6.3"
 thiserror = "=2.0.19"
-tokio = { version = "=1.53.1", features = ["rt"] }
+tokio = { version = "=1.53.1", features = ["fs", "macros", "rt", "sync", "time"] }
 tokio-util = { version = "=0.7.19", features = ["rt"] }
 uuid = { version = "=1.24.0", features = ["js", "serde", "v4"] }
 wasm-bindgen = "=0.2.126"

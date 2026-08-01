@@ -1,9 +1,0 @@
-[[permission]]
-identifier = "allow-begin-scaffold-run"
-description = "Allows the main ion window to begin a typed scaffold run."
-commands.allow = ["begin_scaffold_run"]
-
-[[permission]]
-identifier = "allow-cancel-active-scaffold-run"
-description = "Allows the main ion window to request cancellation of the active scaffold run."
-commands.allow = ["cancel_active_scaffold_run"]

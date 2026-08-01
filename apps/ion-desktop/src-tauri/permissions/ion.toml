@@ -1,0 +1,34 @@
+[[permission]]
+identifier = "allow-load-app"
+description = "Allows the main ion window to load local conversations and models."
+commands.allow = ["load_app"]
+
+[[permission]]
+identifier = "allow-create-conversation"
+description = "Allows the main ion window to create a local conversation."
+commands.allow = ["create_conversation"]
+
+[[permission]]
+identifier = "allow-get-conversation"
+description = "Allows the main ion window to load one local conversation."
+commands.allow = ["get_conversation"]
+
+[[permission]]
+identifier = "allow-delete-conversation"
+description = "Allows the main ion window to delete one local conversation."
+commands.allow = ["delete_conversation"]
+
+[[permission]]
+identifier = "allow-set-conversation-model"
+description = "Allows the main ion window to select an installed local model for a conversation."
+commands.allow = ["set_conversation_model"]
+
+[[permission]]
+identifier = "allow-begin-chat-run"
+description = "Allows the main ion window to start a local chat generation."
+commands.allow = ["begin_chat_run"]
+
+[[permission]]
+identifier = "allow-cancel-active-chat-run"
+description = "Allows the main ion window to cancel the active local chat generation."
+commands.allow = ["cancel_active_chat_run"]

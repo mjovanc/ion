@@ -5,7 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+ion-models.workspace = true
 ion-protocol.workspace = true
 ion-security.workspace = true
+ion-store.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
