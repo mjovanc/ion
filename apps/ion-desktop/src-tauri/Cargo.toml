@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 build = "build.rs"
 
+[[bin]]
+name = "ion"
+path = "src/main.rs"
+
 [build-dependencies]
 tauri-build.workspace = true
 
