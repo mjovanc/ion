@@ -1,5 +1,7 @@
 # ion
 
+[![build](https://img.shields.io/github/actions/workflow/status/mjovanc/ion/ci.yml?branch=main)](https://github.com/mjovanc/ion/actions/workflows/ci.yml)
+
 A fast, privacy-respecting coding assistant to run AI models on your machine.
 
 ## Project layout
@@ -24,5 +26,3 @@ These are intentionally not part of the MVP. They can be added as separate crate
 - `ion-tools` will let models use explicitly permitted tools.
 - `ion-research` will handle search, fetched sources, and evidence.
 - `ion-quality` will review answers and verify claims against evidence.
-
-Other features such as cloud providers, file access, code execution, agents, extensions, and telemetry are also out of scope for the MVP.
