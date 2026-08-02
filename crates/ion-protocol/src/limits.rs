@@ -1,5 +1,0 @@
-pub const MAX_PROMPT_CHARACTERS: usize = 16_000;
-pub const MAX_MESSAGE_CHARACTERS: usize = 100_000;
-pub const MAX_CONVERSATIONS: usize = 100;
-pub const MAX_MESSAGES_PER_CONVERSATION: usize = 500;
-pub const MAX_MODEL_IDENTIFIER_CHARACTERS: usize = 256;

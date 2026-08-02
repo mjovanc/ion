@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 const CHAT_EVENT_NAME: &str = "ion://chat-event";
-const STORE_FILE_NAME: &str = "conversations.json";
+// Keep the restored v1 store isolated from data written by newer store formats.
+const STORE_FILE_NAME: &str = "conversations-v1.json";
 
 #[derive(Clone)]
 struct DesktopState {

@@ -1,3 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect x="50" y="50" width="412" height="412" rx="93" fill="#000000"/>
+  <image
+    href="icon-source.png"
+    x="50"
+    y="50"
+    width="412"
+    height="412"
+    preserveAspectRatio="xMidYMid meet"
+  />
 </svg>
