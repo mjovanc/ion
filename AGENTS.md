@@ -2,7 +2,17 @@
 
 ## Non-negotiables
 
-- TBD
+- Keep every reusable Rust crate under `crates/` flat: use descriptive files directly under `src/` and never add nested module directories or `mod.rs` files.
+- Keep library crate roots thin. `lib.rs` may contain crate documentation, module declarations, and deliberate re-exports only. Put implementation in focused sibling files.
+
+## Rust source layout
+
+- These layout rules are mandatory for every crate under `crates/`.
+- Split code by one clear responsibility per file, using domain names such as `model.rs`, `service.rs`, `request.rs`, `error.rs`, or `validation.rs`.
+- Do not use catch-all files such as `utils.rs`, `common.rs`, or a large `lib.rs` to hold unrelated behavior.
+- Prefer several small cohesive files over one large file. A source file above 250 non-test lines must be split at responsibility boundaries or carry a documented justification in the same change.
+- Preserve a crate's intentional public API through narrow `pub use` declarations from `lib.rs`; keep implementation modules private unless callers truly require module-level access.
+- Tests follow the same flat layout. Keep small unit tests beside their implementation and place larger crate-level suites in flat files directly under `tests/`.
 
 ## Architecture and data boundaries
 

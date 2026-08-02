@@ -36,11 +36,3 @@ These are intentionally not part of the MVP. They can be added as separate crate
 - `ion-quality` will review answers and verify claims against evidence.
 
 Other features such as cloud providers, file access, code execution, agents, extensions, and telemetry are also out of scope for the MVP.
-
-## Principles
-
-- Local and device-only by default.
-- Keep the desktop shell thin and the core independent of UI frameworks.
-- Use small typed boundaries between features.
-- Keep user input, model output, queues, and event history bounded and cancellable.
-- Do not expose secrets, raw provider payloads, or private operational data.
