@@ -2,16 +2,6 @@
 
 A fast, privacy-respecting coding assistant to run AI models on your machine.
 
-## MVP
-
-The first MVP focuses on only three product features:
-
-- Multiple saved conversations.
-- A common interface for chatting with different local models through Ollama.
-- Token usage for the current conversation in the right sidebar.
-
-ion discovers models from Ollama at `127.0.0.1:11434`, streams local responses, supports cancellation, and saves conversations on the device. Start Ollama and install at least one model before opening ion. Arbitrary local-network and internet model endpoints are not allowed.
-
 ## Project layout
 
 ### Apps
