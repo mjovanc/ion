@@ -14,10 +14,18 @@ mod browser {
     use leptos::prelude::*;
     use leptos::task::spawn_local;
     use serde::Serialize;
-    use wasm_bindgen::{closure::Closure, prelude::*};
+    use wasm_bindgen::{JsCast, closure::Closure, prelude::*};
     use wasm_bindgen_futures::JsFuture;
+    use web_sys::{KeyboardEvent, PointerEvent};
 
     const CHAT_EVENT_NAME: &str = "ion://chat-event";
+    const DEFAULT_CONVERSATION_PANE_WIDTH: i32 = 240;
+    const DEFAULT_USAGE_PANE_WIDTH: i32 = 216;
+    const CONVERSATION_PANE_MIN_WIDTH: i32 = 180;
+    const USAGE_PANE_MIN_WIDTH: i32 = 180;
+    const CENTER_PANE_MIN_WIDTH: i32 = 300;
+    const PANE_DIVIDER_WIDTH: i32 = 6;
+    const KEYBOARD_RESIZE_STEP: i32 = 16;
 
     #[derive(Serialize)]
     struct CommandArgs<T> {
@@ -49,6 +57,10 @@ mod browser {
         let pending_delete = RwSignal::new(None::<ConversationId>);
         let status = RwSignal::new("Loading local conversations…".to_owned());
         let ui_error = RwSignal::new(None::<String>);
+        let conversation_pane_width = RwSignal::new(DEFAULT_CONVERSATION_PANE_WIDTH);
+        let usage_pane_width = RwSignal::new(DEFAULT_USAGE_PANE_WIDTH);
+        let conversation_resizing = RwSignal::new(false);
+        let usage_resizing = RwSignal::new(false);
 
         subscribe_to_chat_events(
             conversations,
@@ -176,6 +188,74 @@ mod browser {
             });
         };
 
+        let begin_conversation_resize = move |event: PointerEvent| {
+            if event.button() != 0 {
+                return;
+            }
+            event.prevent_default();
+            capture_pointer(&event);
+            usage_resizing.set(false);
+            conversation_resizing.set(true);
+        };
+
+        let begin_usage_resize = move |event: PointerEvent| {
+            if event.button() != 0 {
+                return;
+            }
+            event.prevent_default();
+            capture_pointer(&event);
+            conversation_resizing.set(false);
+            usage_resizing.set(true);
+        };
+
+        let resize_panes = move |event: PointerEvent| {
+            if conversation_resizing.get() {
+                conversation_pane_width.set(constrain_conversation_pane_width(
+                    event.client_x(),
+                    usage_pane_width.get_untracked(),
+                ));
+            }
+
+            if usage_resizing.get() {
+                usage_pane_width.set(constrain_usage_pane_width(
+                    viewport_width() - event.client_x(),
+                    conversation_pane_width.get_untracked(),
+                ));
+            }
+        };
+
+        let resize_conversation_with_keyboard = move |event: KeyboardEvent| {
+            let current_width = conversation_pane_width.get_untracked();
+            let next_width = match event.key().as_str() {
+                "ArrowLeft" => current_width - KEYBOARD_RESIZE_STEP,
+                "ArrowRight" => current_width + KEYBOARD_RESIZE_STEP,
+                "Home" => CONVERSATION_PANE_MIN_WIDTH,
+                "End" => maximum_conversation_pane_width(usage_pane_width.get_untracked()),
+                _ => return,
+            };
+            event.prevent_default();
+            conversation_pane_width.set(constrain_conversation_pane_width(
+                next_width,
+                usage_pane_width.get_untracked(),
+            ));
+        };
+
+        let resize_usage_with_keyboard = move |event: KeyboardEvent| {
+            let current_width = usage_pane_width.get_untracked();
+            let next_width = match event.key().as_str() {
+                "ArrowLeft" => current_width + KEYBOARD_RESIZE_STEP,
+                "ArrowRight" => current_width - KEYBOARD_RESIZE_STEP,
+                "Home" => USAGE_PANE_MIN_WIDTH,
+                "End" => maximum_usage_pane_width(conversation_pane_width.get_untracked()),
+                _ => return,
+            };
+            event.prevent_default();
+            usage_pane_width.set(constrain_usage_pane_width(
+                next_width,
+                conversation_pane_width.get_untracked(),
+            ));
+        };
+
         view! {
             <main class="app-shell">
                 <header class="titlebar">
@@ -190,7 +270,29 @@ mod browser {
                     </div>
                 </header>
 
-                <div class="chat-layout">
+                <div
+                    class=move || {
+                        if conversation_resizing.get() || usage_resizing.get() {
+                            "chat-layout is-resizing"
+                        } else {
+                            "chat-layout"
+                        }
+                    }
+                    style=move || format!(
+                        "--conversation-pane-width: {}px; --usage-pane-width: {}px;",
+                        conversation_pane_width.get(),
+                        usage_pane_width.get(),
+                    )
+                    on:pointermove=resize_panes
+                    on:pointerup=move |_event: PointerEvent| {
+                        conversation_resizing.set(false);
+                        usage_resizing.set(false);
+                    }
+                    on:pointercancel=move |_event: PointerEvent| {
+                        conversation_resizing.set(false);
+                        usage_resizing.set(false);
+                    }
+                >
                     <aside class="conversation-pane" aria-label="Conversations">
                         <header class="pane-header">
                             <h2>"Conversations"</h2>
@@ -266,6 +368,19 @@ mod browser {
                             />
                         </nav>
                     </aside>
+
+                    <div
+                        class=move || if conversation_resizing.get() { "pane-divider is-active" } else { "pane-divider" }
+                        role="separator"
+                        tabindex="0"
+                        aria-orientation="vertical"
+                        aria-label="Resize conversations sidebar"
+                        aria-valuemin=CONVERSATION_PANE_MIN_WIDTH.to_string()
+                        aria-valuemax=move || maximum_conversation_pane_width(usage_pane_width.get()).to_string()
+                        aria-valuenow=move || conversation_pane_width.get().to_string()
+                        on:pointerdown=begin_conversation_resize
+                        on:keydown=resize_conversation_with_keyboard
+                    ></div>
 
                     <section class="chat-pane" aria-labelledby="active-conversation-title">
                         <header class="chat-header">
@@ -356,6 +471,19 @@ mod browser {
                         </form>
                     </section>
 
+                    <div
+                        class=move || if usage_resizing.get() { "pane-divider is-active" } else { "pane-divider" }
+                        role="separator"
+                        tabindex="0"
+                        aria-orientation="vertical"
+                        aria-label="Resize token usage sidebar"
+                        aria-valuemin=USAGE_PANE_MIN_WIDTH.to_string()
+                        aria-valuemax=move || maximum_usage_pane_width(conversation_pane_width.get()).to_string()
+                        aria-valuenow=move || usage_pane_width.get().to_string()
+                        on:pointerdown=begin_usage_resize
+                        on:keydown=resize_usage_with_keyboard
+                    ></div>
+
                     <aside class="usage-pane" aria-label="Conversation token usage">
                         <header class="pane-header">
                             <h2>"Tokens"</h2>
@@ -391,6 +519,46 @@ mod browser {
                 </footer>
             </main>
         }
+    }
+
+    fn capture_pointer(event: &PointerEvent) {
+        if let Some(target) = event.current_target()
+            && let Ok(element) = target.dyn_into::<web_sys::Element>()
+        {
+            let _ = element.set_pointer_capture(event.pointer_id());
+        }
+    }
+
+    fn viewport_width() -> i32 {
+        web_sys::window()
+            .and_then(|window| window.inner_width().ok())
+            .and_then(|width| width.as_f64())
+            .map(|width| width.round() as i32)
+            .unwrap_or(1080)
+    }
+
+    fn maximum_conversation_pane_width(usage_width: i32) -> i32 {
+        (viewport_width() - usage_width - CENTER_PANE_MIN_WIDTH - PANE_DIVIDER_WIDTH * 2)
+            .max(CONVERSATION_PANE_MIN_WIDTH)
+    }
+
+    fn maximum_usage_pane_width(conversation_width: i32) -> i32 {
+        (viewport_width() - conversation_width - CENTER_PANE_MIN_WIDTH - PANE_DIVIDER_WIDTH * 2)
+            .max(USAGE_PANE_MIN_WIDTH)
+    }
+
+    fn constrain_conversation_pane_width(candidate: i32, usage_width: i32) -> i32 {
+        candidate.clamp(
+            CONVERSATION_PANE_MIN_WIDTH,
+            maximum_conversation_pane_width(usage_width),
+        )
+    }
+
+    fn constrain_usage_pane_width(candidate: i32, conversation_width: i32) -> i32 {
+        candidate.clamp(
+            USAGE_PANE_MIN_WIDTH,
+            maximum_usage_pane_width(conversation_width),
+        )
     }
 
     fn refresh_app(

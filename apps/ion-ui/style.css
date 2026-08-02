@@ -63,7 +63,8 @@ textarea:disabled {
 
 button:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+.pane-divider:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
@@ -91,7 +92,7 @@ dd {
 .app-shell {
   display: grid;
   height: 100vh;
-  grid-template-rows: 32px minmax(0, 1fr) 24px;
+  grid-template-rows: 32px minmax(0, 1fr) 32px;
   background: var(--background);
 }
 
@@ -170,7 +171,26 @@ dd {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-columns: 240px minmax(320px, 1fr) 216px;
+  grid-template-columns:
+    clamp(
+      180px,
+      var(--conversation-pane-width, 240px),
+      calc(100vw - var(--usage-pane-width, 216px) - 312px)
+    )
+    6px
+    minmax(300px, 1fr)
+    6px
+    clamp(
+      180px,
+      var(--usage-pane-width, 216px),
+      calc(100vw - var(--conversation-pane-width, 240px) - 312px)
+    );
+}
+
+.chat-layout.is-resizing,
+.chat-layout.is-resizing * {
+  cursor: col-resize;
+  user-select: none;
 }
 
 .conversation-pane,
@@ -188,12 +208,29 @@ dd {
 .conversation-pane {
   display: grid;
   grid-template-rows: 33px minmax(0, 1fr);
-  border-right: 1px solid var(--border);
 }
 
 .usage-pane {
   overflow-y: auto;
-  border-left: 1px solid var(--border);
+}
+
+.pane-divider {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.pane-divider::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  content: "";
+  background: var(--border);
 }
 
 .pane-header {
@@ -665,13 +702,13 @@ dd {
   min-width: 0;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 8px;
+  padding: 0 10px;
   overflow: hidden;
   color: var(--quiet);
   background: var(--surface);
   border-top: 1px solid var(--border);
   font-family: var(--mono-font);
-  font-size: 10px;
+  font-size: 11px;
   user-select: none;
 }
 
@@ -699,10 +736,6 @@ dd {
 }
 
 @media (max-width: 900px) {
-  .chat-layout {
-    grid-template-columns: 204px minmax(300px, 1fr) 192px;
-  }
-
   .conversation-model {
     display: none;
   }
