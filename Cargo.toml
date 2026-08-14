@@ -25,7 +25,7 @@ strip = "symbols"
 
 [workspace.dependencies]
 async-trait = "=0.1.91"
-futures-util = "=0.3.33"
+futures-util = "=0.3.34"
 ion-core = { path = "crates/ion-core", version = "=0.1.0" }
 ion-models = { path = "crates/ion-models", version = "=0.1.0" }
 ion-protocol = { path = "crates/ion-protocol", version = "=0.1.0" }
