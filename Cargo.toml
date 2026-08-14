@@ -24,7 +24,7 @@ panic = "abort"
 strip = "symbols"
 
 [workspace.dependencies]
-async-trait = "=0.1.91"
+async-trait = "=0.1.92"
 futures-util = "=0.3.33"
 ion-core = { path = "crates/ion-core", version = "=0.1.0" }
 ion-models = { path = "crates/ion-models", version = "=0.1.0" }
